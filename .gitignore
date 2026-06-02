@@ -8,3 +8,4 @@ output/
 /tmp/
 *.stl
 *.obj
+test_files/
