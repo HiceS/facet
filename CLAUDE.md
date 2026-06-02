@@ -8,7 +8,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build
 cargo build              # debug
 cargo build --release    # optimized (LTO, single codegen unit)
-cargo build --no-default-features  # omits tokio + tokio-postgres
 
 # Test
 cargo test                          # all tests
@@ -21,10 +20,6 @@ cargo run -- validate test_files/1425-2019_v26.mira --verbose
 cargo run -- stats test_files/1425-2019_v26.mira --json
 cargo run -- optimize test_files/1425-2019_v26.mira --output ./out --deduplicate --decimate
 cargo run -- export test_files/1425-2019_v26.mira --output ./out --format both
-
-# Database (optional feature, requires Docker)
-docker compose up -d   # starts Postgres on :5432, Adminer on :8080
-cargo run -- ingest test_files/1425-2019_v26.mira --database-url "postgres://root:password@localhost:5432/db"
 ```
 
 ## Architecture
@@ -36,8 +31,6 @@ The pipeline is linear: **parse → extract → validate / optimize → export**
 `ExtractedMesh` is the central type throughout: it holds flat `Vec<f32>` arrays for vertices/normals/UVs and a flat `Vec<u32>` for indices, all in groups of 3 (or 2 for UVs). Helper methods `vertex_count()` and `triangle_count()` divide by 3. `to_trimesh()` converts to a `parry3d::TriMesh` for physics math.
 
 The Mirabuf protobuf bindings in `src/mirabuf/` are **auto-generated** by `build.rs` from the `.proto` files in `src/protos/`. Do not hand-edit them. Regeneration happens automatically on `cargo build` if any `.proto` or `build.rs` changes.
-
-The `database` feature flag (on by default) gates the `ingest` subcommand and its `tokio`/`tokio-postgres` dependencies. Compile with `--no-default-features` to get a lighter binary for mesh-only workflows.
 
 ### Key data flow
 

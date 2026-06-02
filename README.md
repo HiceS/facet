@@ -11,18 +11,13 @@ Facet parses protobuf-encoded CAD assembly data, validates mesh integrity, compu
 - **Analyze** — vertex/triangle counts, bounding boxes, signed volume, center of mass, per-mesh statistics
 - **Optimize** — vertex deduplication and area-based triangle decimation
 - **Export** to OBJ (with normals and UVs) and binary STL
-- **Ingest** into PostgreSQL for indexed storage (optional, behind feature flag)
 
 ## Installation
 
 ```bash
-# Clone and build
 git clone https://github.com/HiceS/facet.git
 cd facet
 cargo build --release
-
-# Without database support (drops tokio + postgres dependencies)
-cargo build --release --no-default-features
 ```
 
 ## Usage
@@ -46,9 +41,6 @@ facet export model.mira --output ./meshes --format stl
 # Optimize meshes (deduplicate vertices, decimate triangles)
 facet optimize model.mira --output ./optimized --deduplicate
 facet optimize model.mira --output ./optimized --deduplicate --decimate --decimate-ratio 0.5
-
-# Ingest into PostgreSQL (requires database feature)
-facet ingest model.mira --database-url "postgres://user:pass@localhost:5432/db"
 ```
 
 ## Architecture
@@ -82,17 +74,9 @@ Facet uses the Mirabuf protobuf schema to represent CAD assemblies:
 ## Development
 
 ```bash
-# Run tests
 cargo test
-
-# Build in debug mode
 cargo build
-
-# Run against test file
 cargo run -- info test_files/1425-2019_v26.mira
-
-# Docker Compose for local Postgres (for ingest command)
-docker compose up -d
 ```
 
 ## License

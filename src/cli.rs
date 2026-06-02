@@ -69,13 +69,4 @@ pub enum Commands {
         format: String,
     },
 
-    /// Ingest assembly into PostgreSQL database
-    #[cfg(feature = "database")]
-    Ingest {
-        /// Path to a .mira file
-        file: String,
-        /// Database connection URL (overrides DATABASE_URL env var)
-        #[arg(short, long)]
-        database_url: Option<String>,
-    },
 }

@@ -84,22 +84,6 @@ fn main() -> Result<()> {
             }
             println!("Exported {} meshes to {}/", meshes.len(), out_path);
         }
-        #[cfg(feature = "database")]
-        Commands::Ingest { file, database_url } => {
-            let rt = tokio::runtime::Runtime::new()?;
-            rt.block_on(async {
-                let assembly = parser::load_assembly(file)?;
-                let db_url = match database_url {
-                    Some(url) => url.clone(),
-                    None => {
-                        dotenv::dotenv().ok();
-                        std::env::var("DATABASE_URL")
-                            .map_err(|_| anyhow::anyhow!("DATABASE_URL not set. Pass --database-url or set DATABASE_URL env var"))?
-                    }
-                };
-                parser::ingest_to_database(&assembly, &db_url).await
-            })?;
-        }
     }
 
     Ok(())
